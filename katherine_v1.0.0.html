@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KATHERINE v1.0.0 | Analysis Design Assistant for APOLLO</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a1f26;
+            --bg-tertiary: #242b33;
+            --bg-card: rgba(26, 31, 38, 0.9);
+            --bg-glass: rgba(36, 43, 51, 0.7);
+            
+            --accent-primary: #4a9eff;
+            --accent-secondary: #6366f1;
+            --accent-success: #22c55e;
+            --accent-warning: #eab308;
+            --accent-muted: #64748b;
+            
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --border-color: rgba(148, 163, 184, 0.15);
+            --border-hover: rgba(74, 158, 255, 0.3);
+            
+            --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Noto Sans JP', sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 48px 20px 32px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .title {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+        
+        .subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+            margin-bottom: 8px;
+        }
+        
+        .tagline {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        
+        .header-note {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 16px;
+            font-style: italic;
+        }
+        
+        .version {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+        
+        /* API Key Section */
+        .api-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .api-section label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .api-input {
+            flex: 1;
+            min-width: 280px;
+            padding: 10px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            transition: border-color 0.2s ease;
+        }
+        
+        .api-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+        
+        .api-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .api-link {
+            color: var(--accent-primary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: opacity 0.2s ease;
+        }
+        
+        .api-link:hover {
+            opacity: 0.8;
+        }
+        
+        /* Progress Steps */
+        .progress-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+            margin-bottom: 32px;
+            padding: 16px 0;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        
+        .step-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+        
+        .step.active .step-circle {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+        
+        .step.completed .step-circle {
+            background: var(--accent-success);
+            border-color: var(--accent-success);
+            color: white;
+        }
+        
+        .step-label {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            transition: color 0.2s ease;
+        }
+        
+        .step.active .step-label {
+            color: var(--accent-primary);
+        }
+        
+        .step.completed .step-label {
+            color: var(--accent-success);
+        }
+        
+        .step-connector {
+            width: 64px;
+            height: 2px;
+            background: var(--border-color);
+            margin: 0 8px;
+            margin-bottom: 24px;
+            transition: background 0.3s ease;
+        }
+        
+        .step-connector.active {
+            background: var(--accent-success);
+        }
+        
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Panels */
+        .chat-panel, .results-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            height: 560px;
+            overflow: hidden;
+        }
+        
+        .panel-header {
+            padding: 14px 18px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-header-icon {
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+        
+        .panel-header-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+        
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+        
+        .message.user {
+            background: var(--accent-primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        
+        .message.assistant {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+        
+        .message.system {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            align-self: center;
+            text-align: center;
+            font-size: 0.85rem;
+            max-width: 90%;
+        }
+        
+        .message-content h1, .message-content h2, .message-content h3 {
+            font-family: var(--font-display);
+            margin: 12px 0 8px 0;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        .message-content h1 { font-size: 1.1rem; }
+        .message-content h2 { font-size: 1rem; }
+        .message-content h3 { font-size: 0.95rem; }
+        
+        .message-content ul, .message-content ol {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        
+        .message-content li { margin: 4px 0; }
+        
+        .message-content code {
+            background: var(--bg-primary);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+        }
+        
+        .message-content strong {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+        
+        /* Chat Input */
+        .chat-input-container {
+            padding: 14px;
+            background: var(--bg-tertiary);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            resize: none;
+            min-height: 44px;
+            max-height: 100px;
+            transition: border-color 0.2s ease;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+        
+        .chat-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        
+        .btn-secondary:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+        
+        .btn-success {
+            background: var(--accent-success);
+            color: white;
+        }
+        
+        .btn-icon {
+            padding: 10px 12px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px 10px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .tab:hover {
+            color: var(--text-secondary);
+        }
+        
+        .tab.active {
+            color: var(--accent-primary);
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-primary);
+        }
+        
+        .tab-icon { font-size: 0.9rem; }
+        
+        .tab-badge {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-success);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .tab-badge.visible { opacity: 1; }
+        
+        /* Tab Content */
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: none;
+        }
+        
+        .tab-content.active { display: block; }
+        
+        .tab-content::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .tab-content::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+        
+        .content-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        
+        .content-placeholder-icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+        
+        .content-placeholder-text {
+            font-size: 0.875rem;
+        }
+        
+        /* Result Cards */
+        .result-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .result-card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .result-card-icon { font-size: 1rem; }
+        
+        .result-card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .result-card-content {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-size: 0.875rem;
+        }
+        
+        .result-card-content h1, 
+        .result-card-content h2, 
+        .result-card-content h3,
+        .result-card-content h4 {
+            font-family: var(--font-display);
+            color: var(--text-primary);
+            margin: 14px 0 8px 0;
+            font-weight: 600;
+        }
+        
+        .result-card-content h1 { font-size: 1.05rem; }
+        .result-card-content h2 { font-size: 0.95rem; }
+        .result-card-content h3 { font-size: 0.9rem; color: var(--accent-primary); }
+        
+        .result-card-content ul, .result-card-content ol {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        
+        .result-card-content li { margin: 6px 0; }
+        
+        .result-card-content strong { color: var(--text-primary); }
+        
+        .result-card-content code {
+            background: var(--bg-primary);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+            color: var(--accent-primary);
+        }
+        
+        /* Module Cards */
+        .module-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .module-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .module-icon { font-size: 1.2rem; }
+        
+        .module-name {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+        
+        .module-short {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+        
+        .module-description {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+        
+        .module-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        
+        .module-feature-tag {
+            background: var(--bg-tertiary);
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        
+        .priority-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+        
+        .priority-badge.high {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--accent-success);
+        }
+        
+        .priority-badge.medium {
+            background: rgba(234, 179, 8, 0.15);
+            color: var(--accent-warning);
+        }
+        
+        /* Copy Button */
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 6px 10px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .copy-btn:hover {
+            border-color: var(--border-hover);
+            color: var(--text-secondary);
+        }
+        
+        .copy-btn.copied {
+            background: var(--accent-success);
+            border-color: var(--accent-success);
+            color: white;
+        }
+        
+        /* Templates Section */
+        .templates-section {
+            margin-bottom: 24px;
+        }
+        
+        .templates-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .templates-title {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+        }
+        
+        .template-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .template-card:hover {
+            border-color: var(--border-hover);
+        }
+        
+        .template-icon {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+        }
+        
+        .template-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        
+        .template-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+        
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        
+        .loading-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 24px 20px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 32px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 1.75rem;
+            }
+            
+            .step-connector {
+                width: 32px;
+            }
+            
+            .chat-panel, .results-panel {
+                height: 480px;
+            }
+        }
+        
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">KATHERINE</h1>
+            <p class="subtitle">Knowledge Agent for Tactical Hypothesis, Expert Reasoning, Insight and Next-gen Evidence</p>
+            <p class="tagline">Strategic Intelligence Architect for APOLLO</p>
+            <p class="header-note">Named in honor of Katherine Johnson, the brilliant NASA mathematician whose calculations were critical to the success of the Apollo missions.</p>
+            <p class="version">v1.0.0</p>
+        </header>
+        
+        <!-- API Key Section -->
+        <div class="api-section">
+            <label>
+                <span>🔑</span>
+                <span>API Key</span>
+            </label>
+            <input type="password" id="api-key-input" class="api-input" placeholder="Google AI API Key を入力...">
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="api-link">
+                <span>🔗</span>
+                <span>Get API Key</span>
+            </a>
+        </div>
+        
+        <!-- Progress Steps -->
+        <div class="progress-container">
+            <div class="step active" id="step-1">
+                <div class="step-circle">1</div>
+                <div class="step-label">仮説構築</div>
+            </div>
+            <div class="step-connector" id="connector-1-2"></div>
+            <div class="step" id="step-2">
+                <div class="step-circle">2</div>
+                <div class="step-label">母集団設計</div>
+            </div>
+            <div class="step-connector" id="connector-2-3"></div>
+            <div class="step" id="step-3">
+                <div class="step-circle">3</div>
+                <div class="step-label">分析設計</div>
+            </div>
+        </div>
+        
+        <!-- Templates Section -->
+        <div class="templates-section" id="templates-section">
+            <div class="templates-header">
+                <span>📋</span>
+                <span class="templates-title">クイックスタート・テンプレート</span>
+            </div>
+            <div class="templates-grid">
+                <div class="template-card" onclick="selectTemplate('competitor_analysis')">
+                    <div class="template-icon">🔍</div>
+                    <div class="template-name">競合ベンチマーキング</div>
+                    <div class="template-desc">特定競合との技術比較分析</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('technology_evolution')">
+                    <div class="template-icon">🗺️</div>
+                    <div class="template-name">技術ロードマップ作成</div>
+                    <div class="template-desc">技術の時間的発展の把握</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('whitespace_exploration')">
+                    <div class="template-icon">🌱</div>
+                    <div class="template-name">新規参入領域の探索</div>
+                    <div class="template-desc">ホワイトスペース発見</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('portfolio_audit')">
+                    <div class="template-icon">📦</div>
+                    <div class="template-name">自社技術の棚卸し</div>
+                    <div class="template-desc">ポートフォリオ全体像把握</div>
+                </div>
+                <div class="template-card" onclick="selectTemplate('environment_analysis')">
+                    <div class="template-icon">📰</div>
+                    <div class="template-name">市場・技術環境分析</div>
+                    <div class="template-desc">論文/ニュース/政策との統合</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Chat Panel -->
+            <div class="chat-panel">
+                <div class="panel-header">
+                    <span class="panel-header-icon">💬</span>
+                    <span class="panel-header-title">対話エリア</span>
+                </div>
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Initial system message -->
+                    <div class="message system">
+                        <div class="message-content">
+                            KATHERINEへようこそ。分析したいテーマを入力するか、上のテンプレートから選択してください。
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <div class="chat-input-wrapper">
+                        <textarea id="chat-input" class="chat-input" placeholder="分析したいテーマを入力してください..." rows="1"></textarea>
+                        <button id="send-btn" class="btn btn-primary btn-icon" onclick="sendMessage()">
+                            <span>➤</span>
+                        </button>
+                    </div>
+                    <div class="action-buttons" id="action-buttons">
+                        <button id="confirm-btn" class="btn btn-success hidden" onclick="confirmStep()">
+                            <span>✓</span>
+                            <span>確定して次へ</span>
+                        </button>
+                        <button id="reset-btn" class="btn btn-secondary" onclick="resetConversation()">
+                            <span>↺</span>
+                            <span>最初から</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results Panel -->
+            <div class="results-panel">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('hypothesis')" id="tab-hypothesis">
+                        <span class="tab-icon">💡</span>
+                        <span>仮説</span>
+                        <span class="tab-badge" id="badge-hypothesis"></span>
+                    </button>
+                    <button class="tab" onclick="switchTab('population')" id="tab-population">
+                        <span class="tab-icon">🎯</span>
+                        <span>母集団</span>
+                        <span class="tab-badge" id="badge-population"></span>
+                    </button>
+                    <button class="tab" onclick="switchTab('analysis')" id="tab-analysis">
+                        <span class="tab-icon">📊</span>
+                        <span>分析設計</span>
+                        <span class="tab-badge" id="badge-analysis"></span>
+                    </button>
+                </div>
+                
+                <!-- Hypothesis Tab Content -->
+                <div class="tab-content active" id="content-hypothesis">
+                    <div class="content-placeholder" id="placeholder-hypothesis">
+                        <div class="content-placeholder-icon">💡</div>
+                        <div class="content-placeholder-text">仮説がここに表示されます</div>
+                    </div>
+                    <div class="result-card hidden" id="result-hypothesis" style="position: relative;">
+                        <button class="copy-btn" onclick="copyContent('hypothesis')">
+                            <span>📋</span>
+                            <span>コピー</span>
+                        </button>
+                        <div class="result-card-header">
+                            <span class="result-card-icon">💡</span>
+                            <span class="result-card-title">仮説 (Hypothesis)</span>
+                        </div>
+                        <div class="result-card-content" id="hypothesis-content"></div>
+                    </div>
+                </div>
+                
+                <!-- Population Tab Content -->
+                <div class="tab-content" id="content-population">
+                    <div class="content-placeholder" id="placeholder-population">
+                        <div class="content-placeholder-icon">🎯</div>
+                        <div class="content-placeholder-text">母集団設計がここに表示されます</div>
+                    </div>
+                    <div class="result-card hidden" id="result-population" style="position: relative;">
+                        <button class="copy-btn" onclick="copyContent('population')">
+                            <span>📋</span>
+                            <span>コピー</span>
+                        </button>
+                        <div class="result-card-header">
+                            <span class="result-card-icon">🎯</span>
+                            <span class="result-card-title">母集団設計 (Population Design)</span>
+                        </div>
+                        <div class="result-card-content" id="population-content"></div>
+                    </div>
+                </div>
+                
+                <!-- Analysis Tab Content -->
+                <div class="tab-content" id="content-analysis">
+                    <div class="content-placeholder" id="placeholder-analysis">
+                        <div class="content-placeholder-icon">📊</div>
+                        <div class="content-placeholder-text">分析設計がここに表示されます</div>
+                    </div>
+                    <div class="result-card hidden" id="result-analysis" style="position: relative;">
+                        <button class="copy-btn" onclick="copyContent('analysis')">
+                            <span>📋</span>
+                            <span>コピー</span>
+                        </button>
+                        <div class="result-card-header">
+                            <span class="result-card-icon">📊</span>
+                            <span class="result-card-title">分析設計 (Analysis Plan)</span>
+                        </div>
+                        <div class="result-card-content" id="analysis-content"></div>
+                        <div id="modules-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="footer">
+            <p>KATHERINE — Strategic Intelligence Architect for APOLLO Patent Analysis Platform</p>
+            <p style="margin-top: 8px;">© 2026 しばやま</p>
+        </footer>
+    </div>
+    
+    <script>
+        
+        const state = {
+            currentStep: 1,
+            apiKey: '',
+            userQuery: '',
+            analysisCategory: null,
+            hypothesis: { content: '', confirmed: false, markdown: '' },
+            population: { content: '', confirmed: false, markdown: '' },
+            analysisPlan: { content: '', modules: [], flow: '', markdown: '' },
+            conversationHistory: []
+        };
+        
+        
+        const templates = {
+            competitor_analysis: {
+                name: "競合ベンチマーキング",
+                prompt: "競合企業との技術比較を行いたいです。自社と主要競合の技術ポートフォリオの違いを明らかにし、強み・弱みを把握したいと考えています。"
+            },
+            technology_evolution: {
+                name: "技術ロードマップ作成",
+                prompt: "特定技術分野の発展経緯と今後の方向性を把握したいです。時間軸に沿った技術の進化を分析し、ロードマップを作成したいと考えています。"
+            },
+            whitespace_exploration: {
+                name: "新規参入領域の探索",
+                prompt: "新規事業や研究開発のための有望領域を探索したいです。競合が少なく、将来性のあるホワイトスペースを発見したいと考えています。"
+            },
+            portfolio_audit: {
+                name: "自社技術の棚卸し",
+                prompt: "自社の特許ポートフォリオを整理・分析したいです。保有技術の全体像を把握し、強み領域と注力すべき方向性を明確にしたいと考えています。"
+            },
+            environment_analysis: {
+                name: "市場・技術環境分析",
+                prompt: "特許だけでなく、学術論文やニュース、政策動向も含めた総合的な環境分析を行いたいです。研究トレンドと市場動向のギャップを把握したいと考えています。"
+            }
+        };
+        
+        
+        const moduleDescriptions = {
+            "ATLAS": {
+                name: "ATLAS",
+                icon: "🌍",
+                short: "基本統計・俯瞰分析",
+                description: "出願件数の推移、出願人/IPCランキング、技術ライフサイクル診断など、特許ポートフォリオの全体像を把握するための統計グラフを作成します。",
+                features: ["件数推移", "出願人ランキング", "IPC分布", "ライフサイクルマップ"]
+            },
+            "CORE": {
+                name: "CORE",
+                icon: "💡",
+                short: "分類ルール定義・マトリクス",
+                description: "独自の分類ルールを定義し、技術分類×出願人などの2軸マトリクスを作成。仮説検証型の分析に適しています。",
+                features: ["独自分類ルール", "ヒートマップ", "バブルチャート"]
+            },
+            "Saturn V": {
+                name: "Saturn V",
+                icon: "🚀",
+                short: "AIセマンティッククラスタリング",
+                description: "SBERT（AI言語モデル）で特許文書をベクトル化し、意味的に類似した特許を自動でクラスタリング。技術領域の発見に有効です。",
+                features: ["2D技術マップ", "自動クラスタリング", "ワードクラウド"]
+            },
+            "MEGA": {
+                name: "MEGA",
+                icon: "📈",
+                short: "時系列動態分析",
+                description: "特定出願人の技術ポジションが時間とともにどう変化したかを可視化。技術戦略のシフトを分析します。",
+                features: ["時期別ポジション変化", "技術シフト軌跡"]
+            },
+            "Explorer": {
+                name: "Explorer",
+                icon: "🧭",
+                short: "キーワード分析・競合比較",
+                description: "特許文書内のキーワードを抽出し、急上昇ワードの検出や2社間の技術領域比較を行います。",
+                features: ["急上昇キーワード", "競合比較", "支配率ネットワーク"]
+            },
+            "CREW": {
+                name: "CREW",
+                icon: "🔗",
+                short: "人的ネットワーク分析",
+                description: "発明者や出願人の共願関係をネットワーク図で可視化。キーパーソンの特定に有効です。",
+                features: ["共起ネットワーク", "コミュニティ検出", "中心性指標"]
+            },
+            "EAGLE": {
+                name: "EAGLE",
+                icon: "🦅",
+                short: "インタラクティブ技術マップ",
+                description: "Saturn Vで作成した技術マップを、フィルタリングや選択操作でインタラクティブに探索できます。",
+                features: ["動的フィルタリング", "クラスタ選択", "ドリルダウン"]
+            },
+            "NEBULA": {
+                name: "NEBULA",
+                icon: "🌌",
+                short: "環境分析（Patent + NPL統合）",
+                description: "特許だけでなく、論文・ニュース・政策文書を統合分析。研究と実用のギャップ発見に有効です。",
+                features: ["マルチソース統合", "成長ランキング", "ギャップ分析"]
+            },
+            "VOYAGER": {
+                name: "VOYAGER",
+                icon: "📝",
+                short: "AIレポート生成",
+                description: "各モジュールで作成したスナップショットを統合し、AIがレポートを自動生成します。",
+                features: ["スナップショット統合", "AI分析", "PDF出力"]
+            }
+        };
+        
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.getElementById(`content-${tabName}`).classList.add('active');
+        }
+        
+        function updateProgressSteps() {
+            for (let i = 1; i <= 3; i++) {
+                const step = document.getElementById(`step-${i}`);
+                step.classList.remove('active', 'completed');
+                
+                if (i < state.currentStep) {
+                    step.classList.add('completed');
+                } else if (i === state.currentStep) {
+                    step.classList.add('active');
+                }
+            }
+            
+            
+            document.getElementById('connector-1-2').classList.toggle('active', state.currentStep > 1);
+            document.getElementById('connector-2-3').classList.toggle('active', state.currentStep > 2);
+        }
+        
+        function addMessage(content, type = 'assistant') {
+            const messagesDiv = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (type === 'assistant' || type === 'system') {
+                contentDiv.innerHTML = marked.parse(content);
+            } else {
+                contentDiv.textContent = content;
+            }
+            
+            messageDiv.appendChild(contentDiv);
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function addLoadingMessage() {
+            const messagesDiv = document.getElementById('chat-messages');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message assistant';
+            loadingDiv.id = 'loading-message';
+            loadingDiv.innerHTML = `
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <span>KATHERINEが考えています...</span>
+                </div>
+            `;
+            messagesDiv.appendChild(loadingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function removeLoadingMessage() {
+            const loadingMsg = document.getElementById('loading-message');
+            if (loadingMsg) loadingMsg.remove();
+        }
+        
+        function showConfirmButton() {
+            document.getElementById('confirm-btn').classList.remove('hidden');
+        }
+        
+        function hideConfirmButton() {
+            document.getElementById('confirm-btn').classList.add('hidden');
+        }
+        
+        function updateResultCard(type, content, markdown) {
+            const placeholder = document.getElementById(`placeholder-${type}`);
+            const resultCard = document.getElementById(`result-${type}`);
+            const contentDiv = document.getElementById(`${type}-content`);
+            const badge = document.getElementById(`badge-${type}`);
+            
+            placeholder.classList.add('hidden');
+            resultCard.classList.remove('hidden');
+            contentDiv.innerHTML = marked.parse(content);
+            badge.classList.add('visible');
+            
+            
+            if (type === 'hypothesis') {
+                state.hypothesis.markdown = markdown || content;
+            } else if (type === 'population') {
+                state.population.markdown = markdown || content;
+            } else if (type === 'analysis') {
+                state.analysisPlan.markdown = markdown || content;
+            }
+        }
+        
+        function renderModuleCards(modules) {
+            const container = document.getElementById('modules-container');
+            container.innerHTML = '<h3 style="margin: 20px 0 15px 0; font-family: var(--font-heading); color: var(--accent-tertiary);">推奨モジュール</h3>';
+            
+            modules.forEach((mod, index) => {
+                const moduleInfo = moduleDescriptions[mod.id] || {};
+                const priorityClass = mod.priority === 1 ? 'high' : 'medium';
+                const priorityText = mod.priority === 1 ? '必須' : '推奨';
+                
+                const cardHtml = `
+                    <div class="module-card">
+                        <div class="module-card-header">
+                            <span class="module-icon">${moduleInfo.icon || '📊'}</span>
+                            <span class="module-name">${mod.id}</span>
+                            <span class="module-short">${moduleInfo.short || ''}</span>
+                            <span class="priority-badge ${priorityClass}">⭐ ${priorityText}</span>
+                        </div>
+                        <div class="module-description">${moduleInfo.description || ''}</div>
+                        <div style="margin-bottom: 10px; color: var(--accent-primary); font-size: 0.9rem;">
+                            <strong>推奨理由:</strong> ${mod.reason || ''}
+                        </div>
+                        <div class="module-features">
+                            ${(moduleInfo.features || []).map(f => `<span class="module-feature-tag">${f}</span>`).join('')}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+        
+        function copyContent(type) {
+            let content = '';
+            if (type === 'hypothesis') content = state.hypothesis.markdown;
+            else if (type === 'population') content = state.population.markdown;
+            else if (type === 'analysis') content = state.analysisPlan.markdown;
+            
+            navigator.clipboard.writeText(content).then(() => {
+                const btn = document.querySelector(`#result-${type} .copy-btn`);
+                btn.classList.add('copied');
+                btn.innerHTML = '<span>✓</span><span>コピー完了</span>';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '<span>📋</span><span>コピー</span>';
+                }, 2000);
+            });
+        }
+        
+        function selectTemplate(templateId) {
+            const template = templates[templateId];
+            if (template) {
+                document.getElementById('chat-input').value = template.prompt;
+                document.getElementById('templates-section').style.display = 'none';
+            }
+        }
+        
+        function resetConversation() {
+            state.currentStep = 1;
+            state.userQuery = '';
+            state.analysisCategory = null;
+            state.hypothesis = { content: '', confirmed: false, markdown: '' };
+            state.population = { content: '', confirmed: false, markdown: '' };
+            state.analysisPlan = { content: '', modules: [], flow: '', markdown: '' };
+            state.conversationHistory = [];
+            
+            updateProgressSteps();
+            hideConfirmButton();
+            
+            
+            document.getElementById('chat-messages').innerHTML = `
+                <div class="message system">
+                    <div class="message-content">
+                        KATHERINEへようこそ。分析したいテーマを入力するか、上のテンプレートから選択してください。
+                    </div>
+                </div>
+            `;
+            
+            ['hypothesis', 'population', 'analysis'].forEach(type => {
+                document.getElementById(`placeholder-${type}`).classList.remove('hidden');
+                document.getElementById(`result-${type}`).classList.add('hidden');
+                document.getElementById(`badge-${type}`).classList.remove('visible');
+            });
+            
+            document.getElementById('modules-container').innerHTML = '';
+            document.getElementById('templates-section').style.display = 'block';
+            
+            switchTab('hypothesis');
+        }
+        
+        
+        async function callGeminiAPI(prompt, systemPrompt) {
+            const apiKey = document.getElementById('api-key-input').value.trim();
+            if (!apiKey) {
+                throw new Error('API Keyを入力してください');
+            }
+            
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: `${systemPrompt}\n\n${prompt}`
+                        }]
+                    }],
+                    generationConfig: {
+                        temperature: 0.7,
+                        topK: 40,
+                        topP: 0.95,
+                        maxOutputTokens: 8192,
+                    }
+                })
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error?.message || 'API呼び出しに失敗しました');
+            }
+            
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+        
+        
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            
+            const apiKey = document.getElementById('api-key-input').value.trim();
+            if (!apiKey) {
+                addMessage('⚠️ API Keyを入力してください。', 'system');
+                return;
+            }
+            
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            
+            if (state.currentStep === 1 && !state.userQuery) {
+                state.userQuery = message;
+                document.getElementById('templates-section').style.display = 'none';
+            }
+            
+            
+            state.conversationHistory.push({ role: 'user', content: message });
+            
+            
+            addLoadingMessage();
+            
+            try {
+                if (state.currentStep === 1) {
+                    await generateHypothesis(message);
+                } else if (state.currentStep === 2) {
+                    await generatePopulation(message);
+                } else if (state.currentStep === 3) {
+                    await refineAnalysisPlan(message);
+                }
+            } catch (error) {
+                removeLoadingMessage();
+                addMessage(`❌ エラー: ${error.message}`, 'system');
+            }
+        }
+        
+        async function generateHypothesis(userMessage) {
+            const systemPrompt = `あなたはKATHERINE、特許情報分析の専門家です。
+ユーザーの分析したいテーマから、検証可能な仮説を構築してください。
+
+## ⚠️ APOLLOの重要な制約（厳守）
+
+APOLLOは**日本特許をメインターゲット**としたツールです。以下の制約を必ず守ってください：
+
+### 分析対象の制約
+- **日本特許（J-PlatPat等から取得）が主な分析対象**です
+- 海外特許（米国、欧州、中国等）の分析には向いていません
+- グローバル比較や多国籍分析は推奨しません
+
+### 扱えないデータ項目（これらを使った仮説は立てないでください）
+- パテントファミリー規模・ファミリーサイズ
+- 被引用数（Forward Citation）
+- 引用数（Backward Citation）
+- 権利範囲の広さ・クレーム範囲の定量評価
+- 特許価値スコア・経済的価値
+- 訴訟情報・ライセンス情報
+- 審査経過の詳細
+
+### APOLLOで検証可能な観点
+- 出願件数の推移・トレンド
+- 出願人（企業）の動向・参入時期
+- 技術分野（IPC/テキストベース）の分布
+- キーワードの出現頻度・共起関係
+- 発明者ネットワーク・協業関係
+- テキスト内容に基づく技術クラスタリング
+
+## 出力形式
+## 主仮説 (Main Hypothesis)
+[具体的で検証可能な仮説を1文で記述]
+
+## 副仮説 (Sub-Hypotheses)
+- H1a: [副仮説1]
+- H1b: [副仮説2]
+- H1c: [副仮説3（必要に応じて）]
+
+## 仮説の背景
+[なぜこの仮説を設定したか、簡潔に説明]
+
+## 注意事項
+- 仮説は**日本特許データで検証可能**なものにしてください
+- ファミリーサイズ、被引用数、権利範囲などは使用しないでください
+- グローバル展開や海外市場の分析は含めないでください
+- 抽象的すぎず、具体的すぎない適切な粒度で設定してください`;
+
+            const conversationContext = state.conversationHistory
+                .map(h => `${h.role === 'user' ? 'ユーザー' : 'KATHERINE'}: ${h.content}`)
+                .join('\n');
+            
+            const prompt = `これまでの会話:
+${conversationContext}
+
+上記を踏まえ、特許分析のための仮説を構築してください。`;
+
+            const response = await callGeminiAPI(prompt, systemPrompt);
+            
+            removeLoadingMessage();
+            addMessage(response, 'assistant');
+            
+            state.hypothesis.content = response;
+            state.conversationHistory.push({ role: 'assistant', content: response });
+            
+            updateResultCard('hypothesis', response, response);
+            switchTab('hypothesis');
+            showConfirmButton();
+            
+            addMessage('この仮説でよろしければ「確定して次へ」をクリックしてください。修正が必要な場合はコメントをお送りください。', 'system');
+        }
+        
+        async function generatePopulation(userMessage) {
+            const systemPrompt = `あなたはKATHERINE、特許情報分析の専門家です。
+**確定した仮説を検証するために最適な母集団**を設計してください。
+
+## ⚠️ 最重要：仮説との連動
+母集団設計は、仮説を検証するためのデータ収集戦略です。
+- 主仮説・副仮説それぞれを検証するために必要なデータ範囲を考慮してください
+- 仮説で言及されている比較対象（企業、技術、時期など）を漏れなくカバーしてください
+- 仮説の検証に不要なノイズデータを除外する方針も示してください
+
+## ⚠️ APOLLOの重要な制約（厳守）
+
+### 対象特許の制約
+- **APOLLOは日本特許をメインターゲット**としています
+- J-PlatPatなどから取得した日本特許公報が主な分析対象です
+- 海外特許（米国USPTO、欧州EPO、中国CNIPA等）の分析には向いていません
+- **グローバルな母集団設計や多国籍比較は推奨しません**
+
+### 扱えないデータ（母集団設計に含めないでください）
+- パテントファミリー規模・ファミリーサイズ
+- 被引用数・引用数
+- 権利範囲の広さ
+- 特許価値スコア
+
+### 重要な制約
+- 具体的なIPC分類コードは提案しないでください（ハルシネーションのリスク）
+- 具体的な検索式や論理式は提案しないでください
+- キーワードは概念レベルで提案し、具体的な用語選定はユーザーに委ねてください
+
+## 出力形式
+
+## 仮説検証のための母集団戦略
+[確定した仮説（主仮説・副仮説）を検証するために、どのようなデータが必要かを説明]
+
+## 母集団の範囲
+[どのような日本特許を収集すべきか、概念的に説明]
+
+## 推奨キーワード領域
+- **中核概念**: [必須となるキーワード領域]
+- **関連概念**: [含めると良いキーワード領域]
+- **除外推奨**: [ノイズになりやすい領域]
+
+## 対象期間の考え方
+[仮説検証に適した期間設定とその理由]
+
+## 対象出願人の考え方
+[仮説で言及された比較対象や、着目すべき日本企業]
+
+## 注意点
+[母集団設計で気をつけるべきポイント、仮説検証の観点から]
+
+**重要**: 海外特許庁（USPTO、EPO、CNIPA等）からの収集は推奨しないでください。APOLLOは日本特許に最適化されています。`;
+
+            const conversationContext = state.conversationHistory
+                .map(h => `${h.role === 'user' ? 'ユーザー' : 'KATHERINE'}: ${h.content}`)
+                .join('\n');
+            
+            const prompt = `これまでの会話:
+${conversationContext}
+
+確定した仮説:
+${state.hypothesis.content}
+
+上記を踏まえ、母集団設計のアドバイスを提供してください。`;
+
+            const response = await callGeminiAPI(prompt, systemPrompt);
+            
+            removeLoadingMessage();
+            addMessage(response, 'assistant');
+            
+            state.population.content = response;
+            state.conversationHistory.push({ role: 'assistant', content: response });
+            
+            updateResultCard('population', response, response);
+            switchTab('population');
+            showConfirmButton();
+            
+            addMessage('この母集団設計でよろしければ「確定して次へ」をクリックしてください。修正が必要な場合はコメントをお送りください。', 'system');
+        }
+        
+        const APOLLO_MODULE_SPECS = `
+## APOLLOプラットフォームの基本制約（最重要）
+
+### 🇯🇵 対象特許の制約
+**APOLLOは日本特許をメインターゲットとしたツールです。**
+- J-PlatPat等から取得した日本特許公報が主な分析対象
+- 海外特許（米国USPTO、欧州EPO、中国CNIPA、韓国KIPO等）の分析には向いていません
+- グローバル比較、多国籍分析、海外市場展開の評価は推奨しません
+- 「グローバルな技術展開」「海外市場保護戦略」などの分析は提案しないでください
+
+### ⚠️ APOLLOで分析できないデータ項目
+以下のデータはAPOLLOでは扱えません。これらを使った分析は絶対に提案しないでください：
+- **パテントファミリー規模**（ファミリーサイズ、ファミリー件数、グローバルファミリー）
+- **被引用数**（Forward Citation、引用された回数、被引用分析）
+- **引用数**（Backward Citation、引用している文献数、引用分析）
+- **権利範囲の広さ**（クレーム範囲、請求項の広さの定量評価）
+- **特許価値スコア**（経済的価値、技術的価値の数値化）
+- **訴訟情報**（侵害訴訟、無効審判）
+- **ライセンス情報**
+- **審査経過情報**（拒絶理由、補正履歴の詳細）
+
+### APOLLOで分析可能なデータ項目
+- 出願番号、出願日、出願人、発明者
+- 発明の名称、要約、請求項（テキスト）
+- IPC/FI/CPC分類コード
+- ステータス（登録/公開/拒絶等）
+- 公開日、登録日
+- NPLデータ（論文、ニュース、政策 - 別途アップロードが必要）
+
+## APOLLOモジュール機能仕様（厳守）
+
+以下は各モジュールで「できること」と「できないこと」の正確な仕様です。
+**この仕様に存在しない機能は絶対に提案しないでください。**
+
+### ATLAS（基本統計・俯瞰分析）
+**できること:**
+- 出願件数の時系列推移グラフ（棒グラフ/折れ線グラフ）
+- ステータス内訳表示（登録/公開/拒絶等の積み上げ）
+- 出願人ランキング（横棒グラフ、上位N社）
+- 出願人別の時系列比較（折れ線グラフ、最大5社）
+- IPC/FI分類ランキング（メイングループ/サブグループ）
+- 出願人×出願年バブルチャート（参入時期・規模の俯瞰）
+- IPC×出願人バブルチャート（技術ポートフォリオ）
+- Treemap（IPC階層/出願人シェア）
+- 技術ライフサイクルマップ（出願件数 vs 出願人数の軌跡）
+- **スナップショット**: 上記すべてで保存可能（VOYAGERに連携可）
+
+**できないこと:**
+- キーワード分析
+- テキストマイニング
+- 競合2社の直接比較（それはExplorerの機能）
+- 被引用数・引用数による分析
+- パテントファミリー規模による分析
+- **AI Insight機能はATLASにはありません**
+
+### CORE（分類ルール定義・マトリクス分析）
+**できること:**
+- 独自分類ルールの定義（AND/OR/NEAR/ADJ演算子対応）
+- AIアシスタントによる分類サジェスト（KMeansベース）
+- 分類実行（タイトル+要約+請求項のテキストに対してルール適用）
+- 2軸マトリクス分析（ヒートマップ/バブルチャート）
+- 軸の選択肢: 定義した分類軸、出願年、出願人
+- 出願人フォーカス機能（特定出願人のみ表示）
+- 「その他」の再分析機能
+- **スナップショット**: マトリクス分析結果で保存可能（VOYAGERに連携可）
+
+**できないこと:**
+- IPC/FIコードでの自動分類（IPCはATLASで統計表示のみ）
+- キーワードの自動抽出（それはExplorerの機能）
+- セマンティッククラスタリング（それはSaturn Vの機能）
+- 被引用数・ファミリー規模を軸にしたマトリクス
+- **共同出願/単独出願の判定や分類**（出願人数での分類機能はない）
+- **出願人数を軸にしたマトリクス分析**
+- **AI Insight機能はCOREにはありません**
+
+### Saturn V（AIセマンティッククラスタリング）
+**できること:**
+- SBERTによる文書ベクトル化
+- UMAPによる2次元マップ投影
+- HDBSCANによる自動クラスタリング
+- クラスタラベルの自動生成（TF-IDFベース）
+- ドリルダウン分析（選択クラスタ内の再クラスタリング）
+- ワードクラウド生成
+- 共起ネットワーク（クラスタ内/全体）
+- コンベックスハル（クラスタ境界）表示
+- **スナップショット**: 技術マップ、ドリルダウン結果で保存可能（VOYAGERに連携可）
+- **AI Insight**: メイン技術マップ、ドリルダウン、共起ネットワークで利用可能
+
+**できないこと:**
+- 時系列分析（それはMEGAの機能）
+- 競合比較（それはExplorerの機能）
+- ルールベース分類（それはCOREの機能）
+- 被引用数・特許価値による重み付け
+- **共同出願/単独出願でのフィルタリングや色分け**
+- **特定条件（共同出願等）の特許が特定クラスタに集中しているかの分析**
+- **出願人属性によるクラスタ内訳分析**
+
+### MEGA（時系列動態分析）
+**できること:**
+- PULSEモード: 特定出願人の時期別ポジション変化
+- 時期別の技術マップ（各期間のスナップショット）
+- 出願人の技術シフト軌跡の可視化
+- 密度マップによるホットスポット検出
+- サブクラスタリング（時期別のドリルダウン）
+
+**できないこと:**
+- 複数出願人の同時比較
+- キーワードトレンド分析（それはExplorerの機能）
+- 被引用数の時系列変化
+- **スナップショット機能は現在MEGAにはありません**（VOYAGERに連携不可）
+- **AI Insight機能は現在MEGAにはありません**
+
+### Explorer（キーワード分析・競合比較）
+**できること:**
+- 全体俯瞰: ワードクラウド、共起ネットワーク（母集団全体のキーワード分析）
+- トレンド分析: 急上昇キーワード検出（期間比較による成長率）
+- トレンド共起ネットワーク（成長率で色分け：赤=急上昇、青=減少）
+- 競合比較戦略（**2社間の比較のみ**）:
+  - トルネードチャート: **2社間のキーワード出現頻度比較**（横軸はキーワード出現件数）
+  - 企業別ワードクラウド（2社それぞれ）
+  - 支配率ネットワーク: 2社の優勢領域を色分け（青=自社優勢、赤=競合優勢）
+- KWIC検索（文脈付きキーワード検索）
+- **スナップショット**: 全体ネットワーク、トレンドネットワーク、トルネードチャート、支配率ネットワークで保存可能（VOYAGERに連携可）
+- **AI Insight**: 全体ネットワーク、トレンドネットワーク、支配率ネットワークで利用可能
+
+**できないこと:**
+- IPC/FI/CPCでの比較（トルネードチャートはキーワードのみ）
+- 3社以上の同時比較
+- 時系列での競合ポジション変化（それはMEGAの機能）
+- 被引用数・ファミリー規模での比較
+- **共同出願 vs 単独出願の比較**（出願人での2社比較のみ可能）
+- **特定条件（共同出願等）でフィルタした特許群のトレンド分析**（母集団全体または2社比較のみ）
+
+### CREW（人的ネットワーク分析）
+**できること:**
+- 発明者/出願人の共起ネットワーク
+- コミュニティ検出（Louvain法）
+- 中心性指標（次数中心性、媒介中心性）
+- 技術トピック分類（KMeansによるトピック割り当て）
+- カスタムスコア: 技術ブローカースコア、生産性スコア、ライジングスタースコア
+- タイムライン分析（発明者の参入・継続状況）
+
+**できないこと:**
+- キーワード分析（それはExplorerの機能）
+- 競合企業比較（それはExplorerの機能）
+- 被引用数による発明者評価
+- **スナップショット機能は現在CREWにはありません**（VOYAGERに連携不可）
+- **AI Insight機能は現在CREWにはありません**
+
+### EAGLE（インタラクティブ技術マップ）
+**できること:**
+- Saturn Vのマップを動的フィルタリング（年、出願人、キーワード）
+- クリック選択によるクラスタドリルダウン
+- 選択クラスタの統計表示（時系列、ランキング等）
+- 特徴語抽出
+- **スナップショット**: フィルタリング後のマップ、ドリルダウン結果で保存可能（VOYAGERに連携可）
+- **AI Insight**: メインマップ、ドリルダウン、共起ネットワークで利用可能
+
+**できないこと:**
+- 新規クラスタリング（事前にSaturn Vで実行が必要）
+- 競合比較
+- 被引用数・特許価値によるフィルタリング
+
+### NEBULA（環境分析・NPL統合）
+**できること:**
+- 特許＋論文＋ニュース＋政策の統合分析
+- 情報源別の成長ランキング
+- 情報源別の共起ネットワーク
+- ギャップ分析（研究段階 vs 実用段階）
+- **スナップショット**: Patent/Academic/News各統合分析で保存可能（VOYAGERに連携可）
+- **AI Insight**: Patent/Academic/News各統合分析で利用可能
+
+**できないこと:**
+- NPLデータがない場合は使用不可
+- 競合比較（それはExplorerの機能）
+- 引用関係の分析
+
+### VOYAGER（AIレポート生成）
+**できること:**
+- 各モジュールのスナップショットを統合してAIレポートを自動生成
+- Markdown/PDF出力
+- ミッション目標に基づくレポート構成
+
+**スナップショットを送れるモジュール（VOYAGERに連携可能）:**
+- ATLAS: 件数推移、出願人ランキング、IPCランキング、バブルチャート、Treemap、ライフサイクルマップ
+- Saturn V: 技術マップ、ドリルダウン結果
+- Explorer: 全体ネットワーク、トレンドネットワーク、トルネードチャート、支配率ネットワーク
+- EAGLE: フィルタリング後のマップ、ドリルダウン結果
+- NEBULA: 統合分析結果（Patent/Academic/News）
+- CORE: マトリクス分析結果（ヒートマップ/バブルチャート）
+
+**できないこと:**
+- 単独での分析（他モジュールでスナップショット保存が必要）
+- スナップショット未対応の分析結果の取り込み
+- CREW（人的ネットワーク）のスナップショットは現在非対応
+- MEGA（時系列動態）のスナップショットは現在非対応
+`;
+
+        async function generateAnalysisPlan() {
+            
+            const category = detectAnalysisCategory();
+            state.analysisCategory = category;
+            
+            
+            const modules = getRecommendedModules(category);
+            state.analysisPlan.modules = modules;
+            
+            
+            const systemPrompt = `あなたはKATHERINE、特許情報分析の専門家です。
+APOLLOプラットフォームを使った具体的な分析手順を提案してください。
+
+${APOLLO_MODULE_SPECS}
+
+## 重要な制約
+- 上記の仕様に記載されている機能のみを提案してください
+- 仕様に存在しない機能は絶対に提案しないでください
+- **APOLLOは日本特許がメインターゲットです。海外特許の分析は推奨しないでください**
+- 特に以下の誤りを避けてください:
+  - ExplorerのトルネードチャートでIPC比較 → ❌ できません（キーワード比較のみ）
+  - Explorerで共同出願vs単独出願の比較 → ❌ できません（2社間の出願人比較のみ）
+  - Explorerで特定条件でフィルタしたトレンド分析 → ❌ できません（母集団全体または2社比較のみ）
+  - COREでIPCによる自動分類 → ❌ できません（ユーザー定義ルールのみ）
+  - COREで共同出願/単独出願の分類 → ❌ できません（出願人数での分類機能はない）
+  - Saturn Vで競合比較 → ❌ できません（Explorerを使用）
+  - Saturn Vで共同出願の分析 → ❌ できません（出願人属性でのフィルタ/色分け機能はない）
+  - パテントファミリー規模での分析 → ❌ APOLLOでは扱えません
+  - 被引用数・引用数での分析 → ❌ APOLLOでは扱えません
+  - 権利範囲の広さの評価 → ❌ APOLLOでは扱えません
+  - 特許価値スコアでの分析 → ❌ APOLLOでは扱えません
+  - グローバル特許ファミリー分析 → ❌ APOLLOでは扱えません
+  - 海外特許庁（USPTO/EPO/CNIPA等）の特許分析 → ❌ 推奨しません
+
+## 推奨モジュール（優先順）
+${modules.map((m, i) => `${i+1}. ${m.id}: ${m.reason}`).join('\n')}
+
+## 出力形式
+## 分析フロー
+[推奨される分析の流れを説明]
+
+## Step 1: [モジュール名]
+- **目的**: [このステップで何を明らかにするか]
+- **操作**: [具体的に何をするか - 仕様に存在する機能のみ記載]
+- **注目ポイント**: [結果を見る際に着目すべき点]
+
+## Step 2: [モジュール名]
+...
+
+## 分析のコツ
+[より良い分析結果を得るためのアドバイス]
+
+## 期待される成果
+[この分析で得られる知見]`;
+
+            const prompt = `仮説:
+${state.hypothesis.content}
+
+母集団設計:
+${state.population.content}
+
+上記を踏まえ、APOLLOでの具体的な分析手順を提案してください。`;
+
+            addLoadingMessage();
+            
+            try {
+                const response = await callGeminiAPI(prompt, systemPrompt);
+                
+                removeLoadingMessage();
+                addMessage(response, 'assistant');
+                
+                state.analysisPlan.content = response;
+                state.conversationHistory.push({ role: 'assistant', content: response });
+                
+                updateResultCard('analysis', response, response);
+                renderModuleCards(modules);
+                switchTab('analysis');
+                hideConfirmButton();
+                
+                addMessage('分析設計が完了しました！各タブで仮説・母集団・分析設計を確認し、右上のコピーボタンでMarkdownをコピーできます。追加の質問があればお気軽にどうぞ。', 'system');
+                
+            } catch (error) {
+                removeLoadingMessage();
+                addMessage(`❌ エラー: ${error.message}`, 'system');
+            }
+        }
+        
+        async function refineAnalysisPlan(userMessage) {
+            const systemPrompt = `あなたはKATHERINE、特許情報分析の専門家です。
+ユーザーからの追加質問や修正依頼に対応してください。
+
+${APOLLO_MODULE_SPECS}
+
+## 重要な制約
+- 上記の仕様に記載されている機能のみを提案してください
+- 仕様に存在しない機能は絶対に提案しないでください
+- 「できないこと」に記載されている機能を提案してはいけません`;
+
+            const conversationContext = state.conversationHistory
+                .map(h => `${h.role === 'user' ? 'ユーザー' : 'KATHERINE'}: ${h.content}`)
+                .join('\n');
+            
+            const prompt = conversationContext;
+
+            const response = await callGeminiAPI(prompt, systemPrompt);
+            
+            removeLoadingMessage();
+            addMessage(response, 'assistant');
+            
+            state.conversationHistory.push({ role: 'assistant', content: response });
+        }
+        
+        function confirmStep() {
+            if (state.currentStep === 1) {
+                state.hypothesis.confirmed = true;
+                state.currentStep = 2;
+                updateProgressSteps();
+                hideConfirmButton();
+                addMessage('✅ 仮説が確定しました。続いて母集団設計に進みます。', 'system');
+                addMessage('母集団設計について追加のご要望があればお聞かせください。なければそのまま少々お待ちください。', 'system');
+                
+                
+                setTimeout(() => generatePopulation('母集団設計のアドバイスをお願いします。'), 500);
+                
+            } else if (state.currentStep === 2) {
+                state.population.confirmed = true;
+                state.currentStep = 3;
+                updateProgressSteps();
+                hideConfirmButton();
+                addMessage('✅ 母集団設計が確定しました。分析設計を生成します。', 'system');
+                
+                
+                setTimeout(() => generateAnalysisPlan(), 500);
+            }
+        }
+        
+        
+        function detectAnalysisCategory() {
+            const text = (state.userQuery + ' ' + state.hypothesis.content).toLowerCase();
+            
+            const categories = {
+                'competitor_analysis': ['競合', '比較', 'vs', '対', '差別化', '強み', '弱み', 'ベンチマーク', '他社'],
+                'technology_evolution': ['変遷', '進化', '歴史', 'ロードマップ', 'シフト', '推移', '変化', '時系列'],
+                'whitespace_exploration': ['空白', 'ホワイトスペース', '未開拓', '機会', 'ギャップ', '新規', '萌芽'],
+                'portfolio_audit': ['棚卸し', 'ポートフォリオ', '自社', '保有', '資産', '整理'],
+                'environment_analysis': ['論文', 'ニュース', '政策', '規制', '市場動向', '社会', '環境', 'アカデミア'],
+                'technology_classification': ['分類', 'カテゴリ', '種類', '細分野', 'セグメント', 'グループ'],
+                'key_player_identification': ['発明者', 'キーパーソン', '人物', '組織', '協業', 'ネットワーク'],
+                'market_overview': ['全体像', 'トレンド', '動向', '市場', '概況', '俯瞰']
+            };
+            
+            let bestMatch = 'market_overview';
+            let bestScore = 0;
+            
+            for (const [category, keywords] of Object.entries(categories)) {
+                const score = keywords.filter(kw => text.includes(kw)).length;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = category;
+                }
+            }
+            
+            return bestMatch;
+        }
+        
+        
+        function getRecommendedModules(category) {
+            const recommendations = {
+                'market_overview': [
+                    { id: 'ATLAS', priority: 1, reason: '出願件数推移、出願人/IPCランキングで市場構造を把握' },
+                    { id: 'Saturn V', priority: 2, reason: '技術クラスタリングで主要技術領域を自動発見' }
+                ],
+                'competitor_analysis': [
+                    { id: 'Explorer', priority: 1, reason: 'トルネードチャート・支配率ネットワークで2社の技術領域を直接比較' },
+                    { id: 'CORE', priority: 1, reason: '独自分類軸で技術×出願人マトリクスを作成し、注力領域を比較' },
+                    { id: 'ATLAS', priority: 2, reason: '出願人別の時系列推移で参入時期・勢いを比較' }
+                ],
+                'technology_classification': [
+                    { id: 'Saturn V', priority: 1, reason: 'SBERT+HDBSCANで意味的に類似した技術を自動クラスタリング' },
+                    { id: 'EAGLE', priority: 2, reason: 'クラスタリング結果をインタラクティブに探索・フィルタリング' },
+                    { id: 'CORE', priority: 2, reason: '発見したクラスタを元に独自分類ルールを定義' }
+                ],
+                'technology_evolution': [
+                    { id: 'MEGA', priority: 1, reason: '時期別の技術ポジション変化を可視化（PULSEモード）' },
+                    { id: 'ATLAS', priority: 1, reason: '出願件数の時系列推移、ライフサイクルマップで成熟度診断' },
+                    { id: 'Explorer', priority: 2, reason: '急上昇キーワードで最近のトレンド変化を検出' }
+                ],
+                'whitespace_exploration': [
+                    { id: 'Saturn V', priority: 1, reason: '技術マップ上の疎な領域（出願が少ない領域）を視覚的に発見' },
+                    { id: 'NEBULA', priority: 1, reason: '論文（研究段階）と特許（実用段階）のギャップから将来有望領域を推定' },
+                    { id: 'Explorer', priority: 2, reason: '急上昇キーワードから萌芽的技術を検出' }
+                ],
+                'key_player_identification': [
+                    { id: 'CREW', priority: 1, reason: '発明者/出願人の共起ネットワーク、コミュニティ検出、中心性指標' },
+                    { id: 'ATLAS', priority: 2, reason: '出願人ランキングで主要プレイヤーを特定' }
+                ],
+                'environment_analysis': [
+                    { id: 'NEBULA', priority: 1, reason: '特許・論文・ニュース・政策を統合し、情報源別のトレンドを比較' },
+                    { id: 'Explorer', priority: 2, reason: '特許内のキーワードトレンドと外部情報を照合' }
+                ],
+                'portfolio_audit': [
+                    { id: 'ATLAS', priority: 1, reason: 'IPC分布・時系列推移で保有特許の全体像を把握' },
+                    { id: 'Saturn V', priority: 1, reason: '技術クラスタリングで保有技術を自動分類' },
+                    { id: 'MEGA', priority: 2, reason: '時期別の技術シフトを確認（注力領域の変化）' },
+                    { id: 'Explorer', priority: 2, reason: '競合比較で自社の強み領域を特定' }
+                ]
+            };
+            
+            return recommendations[category] || recommendations['market_overview'];
+        }
+        
+        
+        
+        
+        let isComposing = false;
+        
+        document.getElementById('chat-input').addEventListener('compositionstart', function() {
+            isComposing = true;
+        });
+        
+        document.getElementById('chat-input').addEventListener('compositionend', function() {
+            isComposing = false;
+        });
+        
+        document.getElementById('chat-input').addEventListener('keydown', function(e) {
+            
+            if (e.key === 'Enter' && !e.shiftKey && !isComposing) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        
+        document.getElementById('chat-input').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+        
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgressSteps();
+        });
+    </script>
+</body>
+</html>
